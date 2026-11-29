@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { profile, posts, tilTopics, socialPosts } from '@/data/content'
+import { profile, posts, tilTopics } from '@/data/content'
 
 const latestPosts = computed(() => posts.slice(0, 4))
 </script>
@@ -40,10 +40,10 @@ const latestPosts = computed(() => posts.slice(0, 4))
       </div>
     </section>
 
-    <!-- TIL | Social side-by-side with internal scroll -->
-    <section class="home-section split-section">
+    <!-- TIL with internal scroll -->
+    <section class="home-section">
       <!-- TIL (Today I Learned) -->
-      <div class="split-col til-section" aria-labelledby="til-heading">
+      <div class="til-section" aria-labelledby="til-heading">
         <div class="section-header">
           <h2 id="til-heading">TIL</h2>
           <span class="section-caption">today i learned</span>
@@ -65,36 +65,6 @@ const latestPosts = computed(() => posts.slice(0, 4))
             </RouterLink>
           </template>
           <p v-else class="empty-inline">no topics yet.</p>
-        </div>
-      </div>
-
-      <!-- Social (X, Instagram, YouTube) -->
-      <div class="split-col social-section" aria-labelledby="social-heading">
-        <div class="section-header">
-          <h2 id="social-heading">Social</h2>
-          <RouterLink class="section-link" to="/social">X &middot; IG &middot; YT &rarr;</RouterLink>
-        </div>
-
-        <div class="scroll-list" role="region" aria-label="Social posts" tabindex="0">
-          <template v-if="socialPosts.length">
-            <a
-              v-for="post in socialPosts"
-              :key="post.id"
-              class="scroll-item social-item"
-              :href="post.url"
-              target="_blank"
-              rel="noopener"
-            >
-              <div class="item-top">
-                <span :class="['social-badge', `social-badge--${post.platform}`]">
-                  {{ post.label }}
-                </span>
-                <time>{{ post.date }}</time>
-              </div>
-              <p class="item-title">{{ post.title }}</p>
-            </a>
-          </template>
-          <p v-else class="empty-inline">no social posts yet.</p>
         </div>
       </div>
     </section>

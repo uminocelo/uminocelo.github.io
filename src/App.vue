@@ -17,9 +17,6 @@ const year = new Date().getFullYear()
             <li>
               <RouterLink to="/blog">blog</RouterLink>
             </li>
-            <li>
-              <RouterLink to="/social">social</RouterLink>
-            </li>
           </ul>
         </nav>
       </div>

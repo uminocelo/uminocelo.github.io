@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import BlogView from '@/views/BlogView.vue'
 import PostView from '@/views/PostView.vue'
-import SocialView from '@/views/SocialView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -28,11 +27,6 @@ const router = createRouter({
       name: 'til',
       component: PostView,
       props: (route) => ({ slug: route.params.slug, type: 'til' })
-    },
-    {
-      path: '/social',
-      name: 'social',
-      component: SocialView
     }
   ],
   scrollBehavior() {

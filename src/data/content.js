@@ -10,11 +10,8 @@ export const profile = {
   }
 }
 
-// Blog posts: { slug, title, date, tags: [], excerpt, content: [] }
-export const posts = []
+// Blog posts are Markdown files in src/posts (see src/posts/index.js).
+export { posts } from '@/posts'
 
 // Today I Learned topics: { slug, topic, title, date, content: [] }
 export const tilTopics = []
-
-// Social posts: { id, platform: 'x' | 'instagram' | 'youtube', label, date, title, url }
-export const socialPosts = []
