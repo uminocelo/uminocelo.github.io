@@ -26,7 +26,7 @@ function postPages() {
       for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
         const post = parsePost(file, readFileSync(join(dir, file), 'utf8'), false)
         const url = `${SITE}/blog/${post.slug}`
-        const description = post.excerpt || post.content[0] || ''
+        const description = post.excerpt || post.firstParagraph || ''
         const image = post.image && `${SITE}${post.image}`
         const tags = [
           `<title>${escape(post.title)} — Celo</title>`,
@@ -58,8 +58,27 @@ function postPages() {
   }
 }
 
+// Turn Markdown posts into JS modules at build/dev time so markdown-it and
+// highlight.js stay out of the client bundle.
+function markdownPosts() {
+  const pattern = /[\\/]src[\\/]posts[\\/](published|drafts)[\\/][^/\\]+\.md$/
+  return {
+    name: 'markdown-posts',
+    transform(code, id) {
+      const file = id.split('?')[0]
+      const match = file.match(pattern)
+      if (!match) return null
+      const post = parsePost(file, code, match[1] === 'drafts')
+      return {
+        code: `export default ${JSON.stringify(post)}`,
+        map: null
+      }
+    }
+  }
+}
+
 export default defineConfig({
-  plugins: [vue(), postPages()],
+  plugins: [markdownPosts(), vue(), postPages()],
   base: '/',
   resolve: {
     alias: {

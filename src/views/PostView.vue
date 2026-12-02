@@ -19,6 +19,8 @@ const entry = computed(() => {
   return source.find((item) => item.slug === props.slug)
 })
 
+const isMarkdown = computed(() => typeof entry.value?.html === 'string')
+
 watchEffect(() => {
   document.title = entry.value ? `${entry.value.title} — Celo` : 'Celo'
 })
@@ -48,7 +50,8 @@ watchEffect(() => {
 
     <img v-if="entry.image" class="post-cover" :src="entry.image" :alt="entry.title" />
 
-    <div class="post-body">
+    <div v-if="isMarkdown" class="post-body" v-html="entry.html"></div>
+    <div v-else class="post-body">
       <p v-for="(paragraph, idx) in entry.content" :key="idx">
         <template v-for="(part, i) in linkify(paragraph)" :key="i">
           <a v-if="part.href" :href="part.href" target="_blank" rel="noopener noreferrer">{{ part.text }}</a>
