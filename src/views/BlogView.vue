@@ -1,5 +1,15 @@
 <script setup>
+import { computed, ref } from 'vue'
 import { posts, tilTopics } from '@/data/content'
+
+const query = ref('')
+
+// Every word typed must appear in the post's title, tags, excerpt or text.
+const filteredPosts = computed(() => {
+  const terms = query.value.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!terms.length) return posts
+  return posts.filter((post) => terms.every((term) => post.searchText.includes(term)))
+})
 </script>
 
 <template>
@@ -9,18 +19,29 @@ import { posts, tilTopics } from '@/data/content'
       <p class="page-subtitle">writings &amp; notes</p>
     </header>
 
-    <div v-if="posts.length" class="archive-list">
+    <input
+      v-if="posts.length"
+      v-model="query"
+      class="blog-search"
+      type="search"
+      placeholder="search posts…"
+      aria-label="Search posts"
+    />
+
+    <div v-if="filteredPosts.length" class="archive-list">
       <RouterLink
-        v-for="post in posts"
+        v-for="post in filteredPosts"
         :key="post.slug"
         class="archive-row"
         :to="`/blog/${post.slug}`"
       >
         <span class="archive-title">{{ post.title }}</span>
         <span class="archive-dots"></span>
+        <span class="archive-date">{{ post.readingMinutes }} min</span>
         <time class="archive-date" :datetime="post.date">{{ post.date }}</time>
       </RouterLink>
     </div>
+    <p v-else-if="posts.length" class="empty-state">no posts match “{{ query }}”.</p>
     <p v-else class="empty-state">no posts yet.</p>
 
     <div v-if="tilTopics.length" class="archive-subsection">

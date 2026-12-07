@@ -73,6 +73,44 @@ function isExternalUrl(href) {
   }
 }
 
+// A paragraph holding nothing but a YouTube link becomes an embedded player.
+// Links inside a sentence stay plain links.
+const YOUTUBE_ONLY_PARAGRAPH = /<p><a href="([^"]+)"[^>]*>[^<]*<\/a><\/p>/g
+
+function youtubeId(href) {
+  try {
+    const url = new URL(href.replace(/&amp;/g, '&'))
+    const host = url.hostname.replace(/^(www\.|m\.)/, '')
+    let id = ''
+    if (host === 'youtu.be') id = url.pathname.slice(1)
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/) || [])[1] || ''
+    }
+    return /^[\w-]{11}$/.test(id) ? id : ''
+  } catch {
+    return ''
+  }
+}
+
+function embedYoutube(html) {
+  return html.replace(YOUTUBE_ONLY_PARAGRAPH, (whole, href) => {
+    const id = youtubeId(href)
+    if (!id) return whole
+    return (
+      `<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${id}" ` +
+      `title="YouTube video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" ` +
+      `allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ` +
+      `allowfullscreen></iframe></div>`
+    )
+  })
+}
+
+const WORDS_PER_MINUTE = 200
+
+function plainText(html) {
+  return decodeEntities(html.replace(/<pre[\s\S]*?<\/pre>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+}
+
 function firstParagraphPlain(html) {
   const match = html.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)
   const source = match ? match[1] : html
@@ -106,7 +144,9 @@ export function parsePost(path, raw, draft) {
     meta[key] = value
   }
 
-  const html = md.render(body).trim()
+  const html = embedYoutube(md.render(body).trim())
+  const text = plainText(html)
+  const words = text ? text.split(' ').length : 0
 
   return {
     slug,
@@ -117,6 +157,11 @@ export function parsePost(path, raw, draft) {
     image: meta.image || '',
     draft,
     html,
-    firstParagraph: firstParagraphPlain(html)
+    firstParagraph: firstParagraphPlain(html),
+    readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+    searchText: [meta.title, ...(Array.isArray(meta.tags) ? meta.tags : []), meta.excerpt, text]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
   }
 }
