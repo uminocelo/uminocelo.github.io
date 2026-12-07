@@ -19,8 +19,7 @@ function postPages() {
     apply: 'build',
     closeBundle() {
       const dist = fileURLToPath(new URL('./dist', import.meta.url))
-      const dir = fileURLToPath(new URL('./src/posts/published', import.meta.url))
-      if (!existsSync(dir)) return
+      const dir = fileURLToPath(new URL('./src/posts', import.meta.url))
       const shell = readFileSync(join(dist, 'index.html'), 'utf8')
 
       for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
@@ -61,14 +60,14 @@ function postPages() {
 // Turn Markdown posts into JS modules at build/dev time so markdown-it and
 // highlight.js stay out of the client bundle.
 function markdownPosts() {
-  const pattern = /[\\/]src[\\/]posts[\\/](published|drafts)[\\/][^/\\]+\.md$/
+  const pattern = /[\\/]src[\\/]posts[\\/](drafts[\\/])?[^/\\]+\.md$/
   return {
     name: 'markdown-posts',
     transform(code, id) {
       const file = id.split('?')[0]
       const match = file.match(pattern)
       if (!match) return null
-      const post = parsePost(file, code, match[1] === 'drafts')
+      const post = parsePost(file, code, Boolean(match[1]))
       return {
         code: `export default ${JSON.stringify(post)}`,
         map: null
@@ -84,9 +83,11 @@ function postEditor() {
   const FOLDERS = ['drafts', 'published']
   const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
+  // Published posts sit directly in src/posts; drafts in src/posts/drafts.
+  const dirOf = (folder) => (folder === 'drafts' ? join(root, 'drafts') : root)
   const fileOf = (folder, slug) => {
     if (!FOLDERS.includes(folder) || !SLUG.test(slug || '')) throw new Error('invalid folder or slug')
-    return join(root, folder, `${slug}.md`)
+    return join(dirOf(folder), `${slug}.md`)
   }
 
   const readBody = (req) =>
@@ -118,8 +119,8 @@ function postEditor() {
           const route = `${req.method} ${url.pathname}`
 
           if (route === 'GET /posts') {
-            const list = FOLDERS.flatMap((folder) =>
-              readdirSync(join(root, folder))
+            const list = FOLDERS.filter((folder) => existsSync(dirOf(folder))).flatMap((folder) =>
+              readdirSync(dirOf(folder))
                 .filter((f) => f.endsWith('.md'))
                 .map((f) => ({ folder, slug: f.replace(/\.md$/, '') }))
             )
@@ -134,6 +135,7 @@ function postEditor() {
             const file = fileOf(folder, slug)
             const other = fileOf(folder === 'drafts' ? 'published' : 'drafts', slug)
             if (create && (existsSync(file) || existsSync(other))) return send(409, { error: 'a post with this slug already exists' })
+            mkdirSync(dirOf(folder), { recursive: true })
             writeFileSync(file, content)
             return send(200, { ok: true })
           }
@@ -141,6 +143,7 @@ function postEditor() {
             const { slug, from, to } = await readBody(req)
             const target = fileOf(to, slug)
             if (existsSync(target)) return send(409, { error: `${to}/${slug}.md already exists` })
+            mkdirSync(dirOf(to), { recursive: true })
             renameSync(fileOf(from, slug), target)
             return send(200, { ok: true })
           }
