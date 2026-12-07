@@ -32,6 +32,10 @@ watchEffect(() => {
       <RouterLink class="back-link" to="/">&larr; back</RouterLink>
       <div class="post-meta">
         <time :datetime="entry.date">{{ entry.date }}</time>
+        <template v-if="entry.readingMinutes">
+          <span>/</span>
+          <span>{{ entry.readingMinutes }} min read</span>
+        </template>
         <template v-if="entry.draft">
           <span>/</span>
           <span class="post-badge">draft</span>

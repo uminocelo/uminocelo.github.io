@@ -27,7 +27,11 @@ const router = createRouter({
       name: 'til',
       component: PostView,
       props: (route) => ({ slug: route.params.slug, type: 'til' })
-    }
+    },
+    // Post editor (/blog/editor): only in `npm run dev`; the build drops this route and its view.
+    ...(import.meta.env.DEV
+      ? [{ path: '/blog/editor', name: 'editor', component: () => import('@/views/EditorView.vue') }]
+      : [])
   ],
   scrollBehavior() {
     return { top: 0 }

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
-import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { parsePost } from './src/posts/parse.js'
 
@@ -19,8 +19,7 @@ function postPages() {
     apply: 'build',
     closeBundle() {
       const dist = fileURLToPath(new URL('./dist', import.meta.url))
-      const dir = fileURLToPath(new URL('./src/posts/published', import.meta.url))
-      if (!existsSync(dir)) return
+      const dir = fileURLToPath(new URL('./src/posts', import.meta.url))
       const shell = readFileSync(join(dist, 'index.html'), 'utf8')
 
       for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
@@ -61,14 +60,14 @@ function postPages() {
 // Turn Markdown posts into JS modules at build/dev time so markdown-it and
 // highlight.js stay out of the client bundle.
 function markdownPosts() {
-  const pattern = /[\\/]src[\\/]posts[\\/](published|drafts)[\\/][^/\\]+\.md$/
+  const pattern = /[\\/]src[\\/]posts[\\/](drafts[\\/])?[^/\\]+\.md$/
   return {
     name: 'markdown-posts',
     transform(code, id) {
       const file = id.split('?')[0]
       const match = file.match(pattern)
       if (!match) return null
-      const post = parsePost(file, code, match[1] === 'drafts')
+      const post = parsePost(file, code, Boolean(match[1]))
       return {
         code: `export default ${JSON.stringify(post)}`,
         map: null
@@ -77,8 +76,92 @@ function markdownPosts() {
   }
 }
 
+// Dev-only API behind the /blog/editor page: list, read, save, preview and
+// publish/unpublish posts. `apply: 'serve'` keeps it out of the build.
+function postEditor() {
+  const root = fileURLToPath(new URL('./src/posts', import.meta.url))
+  const FOLDERS = ['drafts', 'published']
+  const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+  // Published posts sit directly in src/posts; drafts in src/posts/drafts.
+  const dirOf = (folder) => (folder === 'drafts' ? join(root, 'drafts') : root)
+  const fileOf = (folder, slug) => {
+    if (!FOLDERS.includes(folder) || !SLUG.test(slug || '')) throw new Error('invalid folder or slug')
+    return join(dirOf(folder), `${slug}.md`)
+  }
+
+  const readBody = (req) =>
+    new Promise((resolve, reject) => {
+      let data = ''
+      req.on('data', (chunk) => (data += chunk))
+      req.on('end', () => {
+        try {
+          resolve(data ? JSON.parse(data) : {})
+        } catch (err) {
+          reject(err)
+        }
+      })
+      req.on('error', reject)
+    })
+
+  return {
+    name: 'post-editor',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__editor', async (req, res) => {
+        const send = (status, body) => {
+          res.statusCode = status
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify(body))
+        }
+        try {
+          const url = new URL(req.url, 'http://localhost')
+          const route = `${req.method} ${url.pathname}`
+
+          if (route === 'GET /posts') {
+            const list = FOLDERS.filter((folder) => existsSync(dirOf(folder))).flatMap((folder) =>
+              readdirSync(dirOf(folder))
+                .filter((f) => f.endsWith('.md'))
+                .map((f) => ({ folder, slug: f.replace(/\.md$/, '') }))
+            )
+            return send(200, list)
+          }
+          if (route === 'GET /post') {
+            const file = fileOf(url.searchParams.get('folder'), url.searchParams.get('slug'))
+            return send(200, { content: readFileSync(file, 'utf8') })
+          }
+          if (route === 'PUT /post') {
+            const { folder, slug, content, create } = await readBody(req)
+            const file = fileOf(folder, slug)
+            const other = fileOf(folder === 'drafts' ? 'published' : 'drafts', slug)
+            if (create && (existsSync(file) || existsSync(other))) return send(409, { error: 'a post with this slug already exists' })
+            mkdirSync(dirOf(folder), { recursive: true })
+            writeFileSync(file, content)
+            return send(200, { ok: true })
+          }
+          if (route === 'POST /move') {
+            const { slug, from, to } = await readBody(req)
+            const target = fileOf(to, slug)
+            if (existsSync(target)) return send(409, { error: `${to}/${slug}.md already exists` })
+            mkdirSync(dirOf(to), { recursive: true })
+            renameSync(fileOf(from, slug), target)
+            return send(200, { ok: true })
+          }
+          if (route === 'POST /preview') {
+            const { content } = await readBody(req)
+            return send(200, parsePost('preview.md', content || '', true))
+          }
+          send(404, { error: 'not found' })
+        } catch (err) {
+          send(400, { error: err.message })
+        }
+      })
+    }
+  }
+}
+
 export default defineConfig({
-  plugins: [markdownPosts(), vue(), postPages()],
+  plugins: [markdownPosts(), vue(), postPages(), postEditor()],
   base: '/',
   resolve: {
     alias: {
