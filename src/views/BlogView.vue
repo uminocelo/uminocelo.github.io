@@ -15,8 +15,9 @@ const filteredPosts = computed(() => {
 <template>
   <section class="page-section">
     <header class="page-header">
+      <p class="page-kicker">&gt; arquivo</p>
       <h1 class="page-title">blog</h1>
-      <p class="page-subtitle">writings &amp; notes</p>
+      <p class="page-subtitle">textos e notas</p>
     </header>
 
     <input
@@ -24,8 +25,8 @@ const filteredPosts = computed(() => {
       v-model="query"
       class="blog-search"
       type="search"
-      placeholder="search posts…"
-      aria-label="Search posts"
+      placeholder="buscar posts…"
+      aria-label="Buscar posts"
     />
 
     <div v-if="filteredPosts.length" class="archive-list">
@@ -41,8 +42,8 @@ const filteredPosts = computed(() => {
         <time class="archive-date" :datetime="post.date">{{ post.date }}</time>
       </RouterLink>
     </div>
-    <p v-else-if="posts.length" class="empty-state">no posts match “{{ query }}”.</p>
-    <p v-else class="empty-state">no posts yet.</p>
+    <p v-else-if="posts.length" class="empty-state">nenhum post corresponde a “{{ query }}”.</p>
+    <p v-else class="empty-state">ainda não há posts.</p>
 
     <div v-if="tilTopics.length" class="archive-subsection">
       <h2 class="archive-subheading">TIL (Today I Learned)</h2>
