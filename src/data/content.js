@@ -5,7 +5,8 @@ export const profile = {
   links: {
     github: 'https://github.com/uminocelo',
     x: 'https://x.com/uminocelo',
-    instagram: 'https://instagram.com/uminocelo',
+    instagram: 'https://www.instagram.com/uminocelo/',
+    tiktok: 'https://www.tiktok.com/@uminocelo',
     youtube: 'https://youtube.com/@uminocelo'
   }
 }
