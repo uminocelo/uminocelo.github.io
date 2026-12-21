@@ -40,6 +40,15 @@ jobs:
             echo "::warning::Using saved pins"
           fi
 
+      - name: Refresh optional public profile activity
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STEAM_ID: ${{ vars.STEAM_ID }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_USER: ${{ vars.LASTFM_USER }}
+          GOODREADS_ID: ${{ vars.GOODREADS_ID }}
+        run: python3 scripts/activity.py
+
       - name: Build
         run: npm run build
 
