@@ -303,8 +303,13 @@ code, pre, time, kbd {
   color: var(--text-muted);
 }
 
-.section-link:hover {
+.section-link:hover,
+.section-caption a:hover {
   color: var(--accent);
+}
+
+.section-caption a {
+  color: inherit;
 }
 
 .blog-grid {
@@ -499,22 +504,6 @@ code, pre, time, kbd {
 
 .social-filter:hover,
 .social-filter.active {
-  color: var(--accent);
-}
-
-.social-profile-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-}
-
-.social-profile-links a {
-  color: var(--text-secondary);
-}
-
-.social-profile-links a:hover {
   color: var(--accent);
 }
 

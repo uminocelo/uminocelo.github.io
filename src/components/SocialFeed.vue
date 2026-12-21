@@ -20,7 +20,11 @@ const filters = [
   <section id="redes" class="home-section social-section" aria-labelledby="social-heading">
     <div class="section-header">
       <h2 id="social-heading">Últimos posts nas redes sociais</h2>
-      <span class="section-caption">tiktok · instagram</span>
+      <span class="section-caption">
+        <a :href="socialProfiles.tiktok" target="_blank" rel="noopener noreferrer">tiktok</a>
+        ·
+        <a :href="socialProfiles.instagram" target="_blank" rel="noopener noreferrer">instagram</a>
+      </span>
     </div>
 
     <div class="social-toolbar">
@@ -37,10 +41,6 @@ const filters = [
         >
           [ {{ item.label }} ]
         </button>
-      </div>
-      <div class="social-profile-links">
-        <a :href="socialProfiles.tiktok" target="_blank" rel="noopener noreferrer">@uminocelo no tiktok ↗</a>
-        <a :href="socialProfiles.instagram" target="_blank" rel="noopener noreferrer">@uminocelo no instagram ↗</a>
       </div>
     </div>
 
