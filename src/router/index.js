@@ -33,7 +33,10 @@ const router = createRouter({
       ? [{ path: '/blog/editor', name: 'editor', component: () => import('@/views/EditorView.vue') }]
       : [])
   ],
-  scrollBehavior() {
+  scrollBehavior(to) {
+    if (to.hash) {
+      return { el: to.hash, top: 72 }
+    }
     return { top: 0 }
   }
 })

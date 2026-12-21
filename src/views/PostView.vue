@@ -29,20 +29,20 @@ watchEffect(() => {
 <template>
   <article v-if="entry" class="post-article">
     <header class="post-header">
-      <RouterLink class="back-link" to="/">&larr; back</RouterLink>
+      <RouterLink class="back-link" to="/">&larr; voltar</RouterLink>
       <div class="post-meta">
         <time :datetime="entry.date">{{ entry.date }}</time>
         <template v-if="entry.readingMinutes">
           <span>/</span>
-          <span>{{ entry.readingMinutes }} min read</span>
+          <span>{{ entry.readingMinutes }} min de leitura</span>
         </template>
         <template v-if="entry.draft">
           <span>/</span>
-          <span class="post-badge">draft</span>
+          <span class="post-badge">rascunho</span>
         </template>
         <template v-if="type === 'til'">
           <span>/</span>
-          <span class="post-badge">TIL &middot; {{ entry.topic }}</span>
+          <span class="post-badge">TIL · {{ entry.topic }}</span>
         </template>
         <template v-else-if="entry.tags?.length">
           <span>/</span>
@@ -66,7 +66,7 @@ watchEffect(() => {
   </article>
 
   <section v-else class="page-section">
-    <RouterLink class="back-link" to="/">&larr; back home</RouterLink>
-    <h1 class="page-title">Not found</h1>
+    <RouterLink class="back-link" to="/">&larr; voltar ao início</RouterLink>
+    <h1 class="page-title">Não encontrado</h1>
   </section>
 </template>
