@@ -24,6 +24,10 @@ const filters = [
         <a :href="socialProfiles.tiktok" target="_blank" rel="noopener noreferrer">tiktok</a>
         ·
         <a :href="socialProfiles.instagram" target="_blank" rel="noopener noreferrer">instagram</a>
+        ·
+        <a :href="socialProfiles.youtube" target="_blank" rel="noopener noreferrer">youtube</a>
+        ·
+        <a :href="socialProfiles.x" target="_blank" rel="noopener noreferrer">x</a>
       </span>
     </div>
 
@@ -81,7 +85,7 @@ const filters = [
     <div v-else class="social-empty">
       <p class="social-empty-kicker">&gt; feed pronto</p>
       <p class="social-empty-copy">
-        Os últimos posts oficiais do TikTok e do Instagram aparecem aqui.
+        Os últimos posts oficiais do TikTok, Instagram, YouTube e X aparecem aqui.
         Enquanto isso, acompanhe o @uminocelo direto nos perfis.
       </p>
       <div class="social-profile-cards">
@@ -102,6 +106,26 @@ const filters = [
           rel="noopener noreferrer"
         >
           <span class="social-profile-kicker">&gt; instagram</span>
+          <strong>@uminocelo</strong>
+          <span class="social-profile-cta">abrir perfil ↗</span>
+        </a>
+        <a
+          class="social-profile-card"
+          :href="socialProfiles.youtube"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="social-profile-kicker">&gt; youtube</span>
+          <strong>@uminocelo</strong>
+          <span class="social-profile-cta">abrir perfil ↗</span>
+        </a>
+        <a
+          class="social-profile-card"
+          :href="socialProfiles.x"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="social-profile-kicker">&gt; x</span>
           <strong>@uminocelo</strong>
           <span class="social-profile-cta">abrir perfil ↗</span>
         </a>
