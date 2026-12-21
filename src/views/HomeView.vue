@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue'
-import { profile, posts, tilTopics } from '@/data/content'
+import { profile, posts } from '@/data/content'
+import Projects from '@/components/Projects.vue'
+import Now from '@/components/Now.vue'
+import Secret from '@/components/Secret.vue'
 import SocialFeed from '@/components/SocialFeed.vue'
 
 const latestPosts = computed(() => posts.slice(0, 4))
@@ -8,13 +11,17 @@ const latestPosts = computed(() => posts.slice(0, 4))
 
 <template>
   <div>
-    <section class="hero hero-frame">
+    <section class="hero hero-frame intro">
+      <Secret />
       <p class="hero-kicker">&gt; uminocelo</p>
-      <h1 class="hero-title">{{ profile.name }}</h1>
+      <h1 class="hero-title">Oi, eu sou o {{ profile.name }}.</h1>
       <p class="hero-description">{{ profile.description }}</p>
+      <RouterLink class="section-link" to="/sobre">mais sobre mim →</RouterLink>
     </section>
 
-    <section class="home-section blog-section" aria-labelledby="blog-heading">
+    <Projects compact />
+
+    <section v-if="latestPosts.length" class="home-section blog-section" aria-labelledby="blog-heading">
       <div class="section-header">
         <h2 id="blog-heading">blog</h2>
         <RouterLink class="section-link" to="/blog">todos os posts →</RouterLink>
@@ -40,33 +47,7 @@ const latestPosts = computed(() => posts.slice(0, 4))
       </div>
     </section>
 
+    <Now />
     <SocialFeed />
-
-    <section class="home-section">
-      <div class="til-section" aria-labelledby="til-heading">
-        <div class="section-header">
-          <h2 id="til-heading">TIL</h2>
-          <span class="section-caption">today i learned</span>
-        </div>
-
-        <div class="scroll-list" role="region" aria-label="Tópicos de Today I Learned" tabindex="0">
-          <template v-if="tilTopics.length">
-            <RouterLink
-              v-for="item in tilTopics"
-              :key="item.slug"
-              class="scroll-item til-item"
-              :to="`/til/${item.slug}`"
-            >
-              <div class="item-top">
-                <span class="til-topic">{{ item.topic }}</span>
-                <time :datetime="item.date">{{ item.date }}</time>
-              </div>
-              <p class="item-title">{{ item.title }}</p>
-            </RouterLink>
-          </template>
-          <p v-else class="empty-inline">ainda não há tópicos.</p>
-        </div>
-      </div>
-    </section>
   </div>
 </template>

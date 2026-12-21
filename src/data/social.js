@@ -26,13 +26,6 @@
 // { platform: 'instagram', url: 'SHORTCODE' }  // post /p/
 // { platform: 'instagram', url: 'SHORTCODE', kind: 'reel' }
 
-export const socialProfiles = {
-  tiktok: 'https://www.tiktok.com/@uminocelo',
-  instagram: 'https://www.instagram.com/uminocelo/',
-  youtube: 'https://www.youtube.com/@uminocelo',
-  x: 'https://x.com/uminocelo'
-}
-
 // Deixe vazio até existirem URLs reais de posts. O site mostra um estado
 // pronto, com links para os perfis, até o primeiro item entrar nesta lista.
 export const socialPosts = []

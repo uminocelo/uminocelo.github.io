@@ -10,6 +10,26 @@ const SITE = 'https://uminocelo.github.io'
 const escape = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+function rss() {
+  const dir = fileURLToPath(new URL('./src/posts', import.meta.url))
+  const entries = readdirSync(dir)
+    .filter(file => file.endsWith('.md'))
+    .map(file => parsePost(file, readFileSync(join(dir, file), 'utf8'), false))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(post => {
+      const url = escape(`${SITE}/blog/${post.slug}`)
+      const date = new Date(post.date)
+      return `<item><title>${escape(post.title)}</title><link>${url}</link>
+        <guid>${url}</guid><description>${escape(post.excerpt || post.firstParagraph || '')}</description>
+        ${Number.isNaN(date.getTime()) ? '' : `<pubDate>${date.toUTCString()}</pubDate>`}</item>`
+    })
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Blog do Celo</title><link>${SITE}/blog</link>
+<description>Textos e notas do Celo</description><language>pt-BR</language>
+${entries.join('\n')}
+</channel></rss>`
+}
+
 // Social networks don't run JavaScript, so each published post gets its own
 // dist/blog/<slug>/index.html with the title, description and Open Graph tags.
 // The page still loads the app, which then renders the post as usual.
@@ -22,6 +42,12 @@ function postPages() {
       const dir = fileURLToPath(new URL('./src/posts', import.meta.url))
       const shell = readFileSync(join(dist, 'index.html'), 'utf8')
 
+      for (const page of ['sobre', 'projetos', 'blog']) {
+        mkdirSync(join(dist, page), { recursive: true })
+        writeFileSync(join(dist, page, 'index.html'), shell.replace(
+          'content="https://uminocelo.github.io/"', `content="${SITE}/${page}"`
+        ))
+      }
       for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
         const post = parsePost(file, readFileSync(join(dir, file), 'utf8'), false)
         const url = `${SITE}/blog/${post.slug}`
@@ -53,6 +79,7 @@ function postPages() {
         mkdirSync(join(dist, 'blog', post.slug), { recursive: true })
         writeFileSync(join(dist, 'blog', post.slug, 'index.html'), html)
       }
+      writeFileSync(join(dist, 'feed.xml'), rss())
     }
   }
 }
@@ -63,6 +90,12 @@ function markdownPosts() {
   const pattern = /[\\/]src[\\/]posts[\\/](drafts[\\/])?[^/\\]+\.md$/
   return {
     name: 'markdown-posts',
+    configureServer(server) {
+      server.middlewares.use('/feed.xml', (_req, res) => {
+        res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
+        res.end(rss())
+      })
+    },
     transform(code, id) {
       const file = id.split('?')[0]
       const match = file.match(pattern)

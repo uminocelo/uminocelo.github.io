@@ -1,7 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { listSocialPosts, socialProfiles } from '@/data/social'
+import { listSocialPosts } from '@/data/social'
+import { profile } from '@/data/content'
 
+const networks = ['tiktok', 'instagram', 'youtube', 'x']
 const filter = ref('todos')
 const posts = computed(() => listSocialPosts())
 const visiblePosts = computed(() => {
@@ -19,19 +21,30 @@ const filters = [
 <template>
   <section id="redes" class="home-section social-section" aria-labelledby="social-heading">
     <div class="section-header">
-      <h2 id="social-heading">Últimos posts nas redes sociais</h2>
-      <span class="section-caption">
-        <a :href="socialProfiles.tiktok" target="_blank" rel="noopener noreferrer">tiktok</a>
-        ·
-        <a :href="socialProfiles.instagram" target="_blank" rel="noopener noreferrer">instagram</a>
-        ·
-        <a :href="socialProfiles.youtube" target="_blank" rel="noopener noreferrer">youtube</a>
-        ·
-        <a :href="socialProfiles.x" target="_blank" rel="noopener noreferrer">x</a>
-      </span>
+      <h2 id="social-heading">redes sociais</h2>
+      <span class="section-caption">@{{ profile.handle }}</span>
+    </div>
+    <div class="network-links">
+      <a v-for="name in networks" :key="name" :href="profile.links[name]"
+         target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="name === 'tiktok'" d="M14 3v13a5 5 0 1 1-5-5M14 3q1 6 7 6" stroke-width="3.5" />
+          <g v-else-if="name === 'instagram'">
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r=".55"/>
+          </g>
+          <g v-else-if="name === 'youtube'">
+            <rect x="1.5" y="5" width="21" height="14" rx="4"/>
+            <path d="M10 9v6l5-3z" fill="currentColor" stroke="none"/>
+          </g>
+          <path v-else d="M3 3h5l13 18h-5zM4 21l6.6-7.6M13.4 10.6L20 3"/>
+        </svg>
+        {{ name }} <span aria-hidden="true">↗</span>
+      </a>
     </div>
 
-    <div class="social-toolbar">
+    <div v-if="posts.length" class="social-toolbar">
       <div class="social-filters" role="tablist" aria-label="Filtrar posts por rede">
         <button
           v-for="item in filters"
@@ -81,55 +94,5 @@ const filters = [
     </div>
 
     <p v-else-if="posts.length" class="empty-state">nenhum post nesta rede.</p>
-
-    <div v-else class="social-empty">
-      <p class="social-empty-kicker">&gt; feed pronto</p>
-      <p class="social-empty-copy">
-        Os últimos posts oficiais do TikTok, Instagram, YouTube e X aparecem aqui.
-        Enquanto isso, acompanhe o @uminocelo direto nos perfis.
-      </p>
-      <div class="social-profile-cards">
-        <a
-          class="social-profile-card"
-          :href="socialProfiles.tiktok"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="social-profile-kicker">&gt; tiktok</span>
-          <strong>@uminocelo</strong>
-          <span class="social-profile-cta">abrir perfil ↗</span>
-        </a>
-        <a
-          class="social-profile-card"
-          :href="socialProfiles.instagram"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="social-profile-kicker">&gt; instagram</span>
-          <strong>@uminocelo</strong>
-          <span class="social-profile-cta">abrir perfil ↗</span>
-        </a>
-        <a
-          class="social-profile-card"
-          :href="socialProfiles.youtube"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="social-profile-kicker">&gt; youtube</span>
-          <strong>@uminocelo</strong>
-          <span class="social-profile-cta">abrir perfil ↗</span>
-        </a>
-        <a
-          class="social-profile-card"
-          :href="socialProfiles.x"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="social-profile-kicker">&gt; x</span>
-          <strong>@uminocelo</strong>
-          <span class="social-profile-cta">abrir perfil ↗</span>
-        </a>
-      </div>
-    </div>
   </section>
 </template>

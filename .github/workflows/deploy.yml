@@ -30,6 +30,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Refresh public GitHub pins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api graphql -F query=@scripts/pins.graphql | jq -e '.data.user.pinnedItems.nodes | map(select(.isPrivate == false))' > pins.tmp; then
+            mv pins.tmp src/data/pins.json
+          else
+            echo "::warning::Using saved pins"
+          fi
+
       - name: Build
         run: npm run build
 

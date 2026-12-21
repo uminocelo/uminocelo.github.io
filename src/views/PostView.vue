@@ -1,25 +1,9 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
-import { posts, tilTopics } from '@/data/content'
-import { linkify } from '@/utils/linkify'
+import { posts } from '@/data/content'
 
-const props = defineProps({
-  slug: {
-    type: String,
-    required: true
-  },
-  type: {
-    type: String,
-    default: 'post'
-  }
-})
-
-const entry = computed(() => {
-  const source = props.type === 'til' ? tilTopics : posts
-  return source.find((item) => item.slug === props.slug)
-})
-
-const isMarkdown = computed(() => typeof entry.value?.html === 'string')
+const props = defineProps({ slug: { type: String, required: true } })
+const entry = computed(() => posts.find(post => post.slug === props.slug))
 
 watchEffect(() => {
   document.title = entry.value ? `${entry.value.title} — Celo` : 'Celo'
@@ -40,11 +24,7 @@ watchEffect(() => {
           <span>/</span>
           <span class="post-badge">rascunho</span>
         </template>
-        <template v-if="type === 'til'">
-          <span>/</span>
-          <span class="post-badge">TIL · {{ entry.topic }}</span>
-        </template>
-        <template v-else-if="entry.tags?.length">
+        <template v-if="entry.tags?.length">
           <span>/</span>
           <span v-for="tag in entry.tags" :key="tag">#{{ tag }}</span>
         </template>
@@ -54,15 +34,7 @@ watchEffect(() => {
 
     <img v-if="entry.image" class="post-cover" :src="entry.image" :alt="entry.title" />
 
-    <div v-if="isMarkdown" class="post-body" v-html="entry.html"></div>
-    <div v-else class="post-body">
-      <p v-for="(paragraph, idx) in entry.content" :key="idx">
-        <template v-for="(part, i) in linkify(paragraph)" :key="i">
-          <a v-if="part.href" :href="part.href" target="_blank" rel="noopener noreferrer">{{ part.text }}</a>
-          <template v-else>{{ part.text }}</template>
-        </template>
-      </p>
-    </div>
+    <div class="post-body" v-html="entry.html"></div>
   </article>
 
   <section v-else class="page-section">

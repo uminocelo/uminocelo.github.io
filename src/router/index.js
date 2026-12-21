@@ -20,14 +20,10 @@ const router = createRouter({
       path: '/blog/:slug',
       name: 'post',
       component: PostView,
-      props: (route) => ({ slug: route.params.slug, type: 'post' })
+      props: true
     },
-    {
-      path: '/til/:slug',
-      name: 'til',
-      component: PostView,
-      props: (route) => ({ slug: route.params.slug, type: 'til' })
-    },
+    { path: '/sobre', component: () => import('@/views/AboutView.vue') },
+    { path: '/projetos', component: () => import('@/views/ProjectsView.vue') },
     // Post editor (/blog/editor): only in `npm run dev`; the build drops this route and its view.
     ...(import.meta.env.DEV
       ? [{ path: '/blog/editor', name: 'editor', component: () => import('@/views/EditorView.vue') }]
@@ -39,6 +35,11 @@ const router = createRouter({
     }
     return { top: 0 }
   }
+})
+
+router.afterEach(({ path }) => {
+  const titles = { '/sobre': 'Quem é o Celo?', '/projetos': 'Projetos', '/blog': 'Blog', '/': 'Início' }
+  if (titles[path]) document.title = titles[path] + ' — Celo'
 })
 
 export default router

@@ -1,7 +1,7 @@
 export const profile = {
   name: 'Celo',
   handle: 'uminocelo',
-  description: "Hey, what's up ?",
+  description: 'Gosto de criar ferramentas de código aberto e me perder nos mundos dos jogos e animes.',
   links: {
     github: 'https://github.com/uminocelo',
     x: 'https://x.com/uminocelo',
@@ -14,5 +14,15 @@ export const profile = {
 // Blog posts are Markdown files in src/posts (see src/posts/index.js).
 export { posts } from '@/posts'
 
-// Today I Learned topics: { slug, topic, title, date, content: [] }
-export const tilTopics = []
+// Campos vazios ficam ocultos. Para a playlist, use o ID após /playlist/ no Spotify.
+export const now = {
+  construindo: 'Meu cantinho na internet',
+  jogando: '', lendo: '', ouvindo: '', assistindo: '', estudando: ''
+}
+export const shelves = {
+  'universos favoritos': ['Digimon', 'Sword Art Online', 'Kingdom Hearts'],
+  jogos: [], estante: [], música: [], 'filmes e séries': [], setup: []
+}
+export const playlistId = ''
+// { title: '...', url: 'https://...' }
+export const bookmarks = []
