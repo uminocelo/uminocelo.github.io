@@ -1,0 +1,15 @@
+{
+  user(login: "uminocelo") {
+    pinnedItems(first: 6, types: REPOSITORY) {
+      nodes {
+        ... on Repository {
+          nameWithOwner
+          description
+          stargazerCount
+          primaryLanguage { name }
+          isPrivate
+        }
+      }
+    }
+  }
+}

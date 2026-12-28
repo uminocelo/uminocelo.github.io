@@ -1,11 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { posts, tilTopics } from '@/data/content'
+import { posts } from '@/data/content'
 
 const query = ref('')
 
 // Every word typed must appear in the post's title, tags, excerpt or text.
 const filteredPosts = computed(() => {
+  if (query.value === '#til') return posts.filter(post => post.tags.includes('til'))
   const terms = query.value.toLowerCase().split(/\s+/).filter(Boolean)
   if (!terms.length) return posts
   return posts.filter((post) => terms.every((term) => post.searchText.includes(term)))
@@ -17,7 +18,9 @@ const filteredPosts = computed(() => {
     <header class="page-header">
       <p class="page-kicker">&gt; arquivo</p>
       <h1 class="page-title">blog</h1>
-      <p class="page-subtitle">textos e notas</p>
+      <p class="page-subtitle">textos e notas · <a href="/feed.xml">RSS</a></p>
+      <button v-if="posts.some(post => post.tags.includes('til'))" class="til-filter"
+        :aria-pressed="query === '#til'" @click="query = query === '#til' ? '' : '#til'">#til</button>
     </header>
 
     <input
@@ -44,24 +47,5 @@ const filteredPosts = computed(() => {
     </div>
     <p v-else-if="posts.length" class="empty-state">nenhum post corresponde a “{{ query }}”.</p>
     <p v-else class="empty-state">ainda não há posts.</p>
-
-    <div v-if="tilTopics.length" class="archive-subsection">
-      <h2 class="archive-subheading">TIL (Today I Learned)</h2>
-      <div class="archive-list">
-        <RouterLink
-          v-for="item in tilTopics"
-          :key="item.slug"
-          class="archive-row"
-          :to="`/til/${item.slug}`"
-        >
-          <span class="archive-title">
-            <span class="til-topic">{{ item.topic }}</span>
-            {{ item.title }}
-          </span>
-          <span class="archive-dots"></span>
-          <time class="archive-date" :datetime="item.date">{{ item.date }}</time>
-        </RouterLink>
-      </div>
-    </div>
   </section>
 </template>

@@ -30,6 +30,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Refresh public GitHub pins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api graphql -F query=@scripts/pins.graphql | jq -e '.data.user.pinnedItems.nodes | map(select(.isPrivate == false))' > pins.tmp; then
+            mv pins.tmp src/data/pins.json
+          else
+            echo "::warning::Using saved pins"
+          fi
+
+      - name: Refresh optional public profile activity
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STEAM_ID: ${{ vars.STEAM_ID }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_USER: ${{ vars.LASTFM_USER }}
+          GOODREADS_ID: ${{ vars.GOODREADS_ID }}
+        run: python3 scripts/activity.py
+
       - name: Build
         run: npm run build
 

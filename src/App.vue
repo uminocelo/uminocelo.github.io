@@ -16,6 +16,8 @@ const year = new Date().getFullYear()
             <li>
               <RouterLink to="/" :class="{ 'is-current': $route.path === '/' && $route.hash !== '#redes' }">início</RouterLink>
             </li>
+            <li><RouterLink to="/projetos">projetos</RouterLink></li>
+            <li><RouterLink to="/sobre">sobre</RouterLink></li>
             <li>
               <RouterLink to="/blog">blog</RouterLink>
             </li>
@@ -40,11 +42,8 @@ const year = new Date().getFullYear()
           <span class="footer-copy">@{{ profile.handle }} · {{ year }}</span>
         </div>
         <div class="footer-links">
+          <a href="/feed.xml">rss</a>
           <a :href="profile.links.github" target="_blank" rel="noopener noreferrer">github</a>
-          <a :href="profile.links.tiktok" target="_blank" rel="noopener noreferrer">tiktok</a>
-          <a :href="profile.links.instagram" target="_blank" rel="noopener noreferrer">instagram</a>
-          <a :href="profile.links.x" target="_blank" rel="noopener noreferrer">x</a>
-          <a :href="profile.links.youtube" target="_blank" rel="noopener noreferrer">youtube</a>
         </div>
       </div>
     </footer>
