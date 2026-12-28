@@ -4,7 +4,6 @@ import { profile, personal } from '@/data/content'
 import { books, games, playlists, song, watchlist } from '@/data/about'
 import Now from '@/components/Now.vue'
 import Collection from '@/components/Collection.vue'
-import Passport from '@/components/Passport.vue'
 import '@/assets/about.css'
 
 const playlist = ref(playlists[0])
@@ -24,7 +23,7 @@ const bookGroups = [['lendo', 'lendo agora'], ['favorite', 'favoritos'], ['concl
       <h1 class="hero-title">Quem é o Celo?</h1>
       <p class="hero-description">{{ profile.description }}</p>
       <p v-if="personal.routine" class="hero-description">{{ personal.routine }}</p>
-      <p class="hero-description">Por aqui eu escrevo sobre o que aprendo e compartilho meus projetos. Meu foco agora é o <RouterLink to="/blog/atlana">Atlana</RouterLink>.</p>
+      <p class="hero-description">Por aqui eu escrevo sobre o que aprendo e compartilho meus projetos. Meu foco agora é o <a href="https://github.com/atlana-ai-hq">Atlana</a>.</p>
     </section>
     <Now />
     <Collection v-if="games.length || personal.consoles.length || profiles.length" heading="games" :entries="games" :groups="gameGroups">
@@ -49,7 +48,6 @@ const bookGroups = [['lendo', 'lendo agora'], ['favorite', 'favoritos'], ['concl
         <a class="section-link" :href="'https://open.spotify.com/playlist/' + playlist.id">abrir no Spotify ↗</a>
       </template>
     </section>
-    <Passport />
     <section v-for="[label, entries] in [['meu setup', setup], ['curiosidades.exe', facts]].filter(([, rows]) => rows.length)" :key="label" class="home-section">
       <div class="section-header"><h2>{{ label }}</h2></div>
       <div v-for="[key, value] in entries" :key="key" class="info-line">

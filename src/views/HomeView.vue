@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { profile, posts } from '@/data/content'
 import Projects from '@/components/Projects.vue'
 import Now from '@/components/Now.vue'
-import Secret from '@/components/Secret.vue'
 import SocialFeed from '@/components/SocialFeed.vue'
 
 const latestPosts = computed(() => posts.slice(0, 4))
@@ -12,7 +11,6 @@ const latestPosts = computed(() => posts.slice(0, 4))
 <template>
   <div>
     <section class="hero hero-frame intro">
-      <Secret />
       <p class="hero-kicker">&gt; uminocelo</p>
       <h1 class="hero-title">Oi, eu sou o {{ profile.name }}.</h1>
       <p class="hero-description">{{ profile.description }}</p>

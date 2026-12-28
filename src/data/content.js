@@ -53,11 +53,6 @@ export const personal = {
     { title: 'Madrugada', spotify: '' },
     { title: 'Minha playlist', spotify: '6sk0q6cqTh8FQJkylZon7d' }
   ],
-  universes: [
-    { name: 'Digimon', details: { parceiro: '', temporada: '', evolução: '' }, secret: 'Um sinal digital chegou. Pingo aprendeu a trocar de cor!', power: 'digital' },
-    { name: 'Sword Art Online', details: { personagem: '', arco: '', mundo: '' }, secret: 'Menu de sistema aberto. Pingo equipou duas lâminas!', power: 'dual' },
-    { name: 'Kingdom Hearts', details: { jogo: '', Keyblade: '', mundo: '' }, secret: 'Você encontrou a fechadura. Pingo ganhou uma coroa!', power: 'crown' }
-  ],
   setup: {
     sistemas: ['macOS', 'Windows'], computadores: [], periféricos: [], editor: [],
     terminal: [], tema: [], linguagens: [], ferramentas: []

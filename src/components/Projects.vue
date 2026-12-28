@@ -12,7 +12,7 @@ const descriptions = {
 }
 const organizations = [
   { name: 'FlipbookMD', login: 'FlipbookMD-HQ' },
-  { name: 'Atlana', login: 'atlana-ai-hq', article: '/blog/atlana' }
+  { name: 'Atlana', login: 'atlana-ai-hq' }
 ]
 </script>
 
@@ -32,7 +32,7 @@ const organizations = [
     </div>
   </section>
   <section class="home-section">
-    <div class="section-header"><h2>organizações que administro</h2></div>
+    <div class="section-header"><h2>projetos que eu estou tocando</h2></div>
     <div v-for="org in organizations" :key="org.login" class="info-line">
       <a :href="'https://github.com/' + org.login">{{ org.name }} ↗</a>
       <RouterLink v-if="org.article" class="section-link" :to="org.article">por que criei o Atlana →</RouterLink>

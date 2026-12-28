@@ -1135,7 +1135,7 @@ code, pre, time, kbd {
 }
 .repos a:hover { background: var(--surface-hover); border-color: var(--accent); }
 .repos strong { color: var(--accent); font: 500 .95rem var(--font-mono); }
-.repos p, .secret p:not(.hero-kicker) { color: var(--text-secondary); font-size: .89rem; line-height: 1.6; }
+.repos p { color: var(--text-secondary); font-size: .89rem; line-height: 1.6; }
 .repos small { margin-top: auto; font: .75rem var(--font-mono); color: var(--text-muted); }
 .info-line {
   display: flex;
@@ -1147,7 +1147,7 @@ code, pre, time, kbd {
   font-size: .92rem;
 }
 .info-line .section-link { margin-left: auto; }
-.companion, .secret button, .til-filter {
+.til-filter {
   cursor: pointer;
   color: var(--accent);
   background: transparent;
@@ -1155,26 +1155,7 @@ code, pre, time, kbd {
   padding: .65rem;
   border: 1px solid var(--border-color);
 }
-.companion {
-  float: right;
-  margin: 0 0 .6rem 1rem;
-  width: clamp(5rem, 15vw, 9rem);
-  border: none;
-}
-.companion svg { display: block; margin: auto auto .5rem; width: 85%; }
-.companion:hover, .secret button:hover, .til-filter[aria-pressed=true] { color: var(--accent-yellow); }
-.secret {
-  margin: auto;
-  width: min(90vw, 24rem);
-  background: var(--surface-color);
-  color: var(--text-primary);
-  border: 1px solid var(--accent);
-  padding: 1.55rem;
-}
-.secret::backdrop { background: #03070dc9; }
-.secret form { float: right; }
-.secret h2, .secret p, .secret svg { margin-bottom: 1rem; }
-.secret > button { width: 100%; }
+.til-filter[aria-pressed=true] { color: var(--accent-yellow); }
 @media (max-width: 540px) {
   .header-inner { flex-direction: column; gap: .35rem; }
   .site-nav ul { flex-wrap: wrap; justify-content: center; }
